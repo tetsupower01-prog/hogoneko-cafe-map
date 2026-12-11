@@ -264,8 +264,6 @@
         font-size: 11.5px; font-weight: 800; line-height: 1.5;
         padding: 2px 9px; border-radius: 999px; white-space: nowrap;
       }
-      .rating { margin-left: auto; color: #c98a12; font-weight: 800; white-space: nowrap; font-size: 14px; }
-      .rating small { color: var(--muted); font-weight: 700; font-size: 12px; }
       .card h3 {
         font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif;
         font-size: 19px; line-height: 1.45; margin: 4px 0 0; font-weight: 900;
@@ -344,9 +342,6 @@
         .card-top { gap: 4px 6px; font-size: 11.5px; }
         .num { min-width: 25px; height: 25px; font-size: 12.5px; }
         .pref .dot { width: 7px; height: 7px; }
-        /* 評価は次行に落として右寄せ。県名・エリア名が1文字ずつ折り返さないようにする */
-        .rating { flex: 1 1 100%; margin-left: 0; text-align: right; font-size: 12px; }
-        .rating small { font-size: 10.5px; }
         .dog-badge { font-size: 10.5px; padding: 1px 8px; }
         .card h3 { font-size: 15px; }
         .desc { font-size: 12px; line-height: 1.75; }
@@ -474,10 +469,7 @@
           保護猫カフェ登録サイト「nekotech」、
           <a href="https://wan-time.jp/store/" target="_blank" rel="noopener">ANELLA CAFE 公式店舗リスト</a>、
           <a href="https://www.hogokencafe.com/shop" target="_blank" rel="noopener">HOGOKEN CAFE 公式サイト</a>、
-          Meta Places（店舗の所在地・営業時間・評価）。2026年12月11日確認。各カードのInstagram・X・Facebook・YouTubeリンクは、各店舗の公式サイトに掲載されたSNSリンクや各チェーンの公式発表をもとに確認したものです。掲載は全国37都道府県（北海道・宮城・福島・東京・神奈川・埼玉・千葉・群馬・栃木・茨城・新潟・富山・山梨・長野・岐阜・静岡・愛知・滋賀・京都・大阪・兵庫・奈良・和歌山・鳥取・岡山・広島・徳島・香川・愛媛・福岡・佐賀・長崎・熊本・大分・宮崎・鹿児島・沖縄）の一部で、すべての保護猫・保護犬カフェを網羅したものではありません。関東以外のお店は、ネコリパブリック公式店舗一覧・ANELLA CAFE公式店舗リスト・各店舗の公式サイト等で確認できたものから掲載しています。休業中・閉店予定・営業終了のお店は、削除せず、カードに注意書きを付けたうえで掲載しています。
-        </p>
-        <p>
-          評価（★）はMeta Placesに集まった口コミの平均と件数で、表示のない店舗は同ソースに評価データがなかったものです。
+          Meta Places（店舗の所在地・営業時間）。2026年12月11日確認。各カードのInstagram・X・Facebook・YouTubeリンクは、各店舗の公式サイトに掲載されたSNSリンクや各チェーンの公式発表をもとに確認したものです。掲載は全国37都道府県（北海道・宮城・福島・東京・神奈川・埼玉・千葉・群馬・栃木・茨城・新潟・富山・山梨・長野・岐阜・静岡・愛知・滋賀・京都・大阪・兵庫・奈良・和歌山・鳥取・岡山・広島・徳島・香川・愛媛・福岡・佐賀・長崎・熊本・大分・宮崎・鹿児島・沖縄）の一部で、すべての保護猫・保護犬カフェを網羅したものではありません。関東以外のお店は、ネコリパブリック公式店舗一覧・ANELLA CAFE公式店舗リスト・各店舗の公式サイト等で確認できたものから掲載しています。休業中・閉店予定・営業終了のお店は、削除せず、カードに注意書きを付けたうえで掲載しています。
         </p>
         <p>
           地図データ：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル（国土地理院）</a>
@@ -540,11 +532,6 @@
         if (c.station) meta += '<li>' + ICON_TRAIN + "<span>" + esc(c.station) + "</span></li>";
         if (c.hours) meta += '<li>' + ICON_CLOCK + "<span>" + esc(c.hours) + "</span></li>";
 
-        var rating = "";
-        if (c.rating) {
-          rating = '<span class="rating">★' + esc(c.rating.toFixed(1)) + (c.rcount ? " <small>(" + esc(c.rcount) + "件)</small>" : "") + "</span>";
-        }
-
         var links = "";
         if (c.web) links += '<a class="primary" href="' + esc(c.web) + '" target="_blank" rel="noopener">公式サイト</a>';
         if (c.ig) links += '<a href="' + esc(c.ig) + '" target="_blank" rel="noopener">Instagram</a>';
@@ -557,7 +544,6 @@
             '<span class="pref"><span class="dot" style="--pc:' + REGION_VAR[regionOf(c)] + '"></span>' + esc(c.prefLabel) + "</span>" +
             '<span class="area">' + esc(c.area) + "</span>" +
             (c.dog ? '<span class="dog-badge">犬もいる</span>' : "") +
-            rating +
           "</div>" +
           "<h3>" + esc(c.name) + "</h3>" +
           (c.notice ? '<p class="notice"><strong>ご注意：</strong>' + esc(c.notice) + "</p>" : "") +
@@ -939,6 +925,5 @@
       searchEl.addEventListener("input", applyFilter);
       applyFilter();
     </script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e763565472134a10b2dade4ae9f3ff99"}'></script><!-- End Cloudflare Web Analytics -->
-</body>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e763565472134a10b2dade4ae9f3ff99"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
