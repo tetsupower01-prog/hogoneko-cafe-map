@@ -413,7 +413,7 @@
         <div id="map-fallback">
           地図を表示できませんでした。下のリストからお店を探してください。各カードの「道順」から地図アプリで場所を確認できます。
         </div>
-        <p class="map-note" id="map-note">地図のピンは全126軒を表示しています。ピンの番号は下のリストの番号と対応しています。ピンをタップすると該当のお店がリストでハイライトされます。全国表示ではピンが重なるため、上の地方チップや都道府県の絞り込みを使うと探しやすくなります。保護犬にも会えるお店は、リストのカードに「犬もいる」バッジが付いています。「現在地から探す」を押すと、地図に現在地（青い丸）が出て、リストが現在地から近い順に並びます。</p>
+        <p class="map-note" id="map-note">地図のピンは全126軒を表示しています。ピンの番号は下のリストの番号と対応しています。ピンをタップすると該当のお店がリストでハイライトされます。全国表示ではピンが重なるため、上の地方チップや都道府県の絞り込みを使うと探しやすくなります（絞り込むと地図もその範囲に寄ります）。保護犬にも会えるお店は、リストのカードに「犬もいる」バッジが付いています。「現在地から探す」を押すと、地図に現在地（青い丸）が出て、リストが現在地から近い順に並びます。</p>
       </section>
 
       <div class="list-head">
@@ -639,6 +639,33 @@
       var leafletMap = null;
       var pinMarkers = [];
       var selectedPin = null;
+      /* 初期表示・全件表示の範囲（北海道〜沖縄が収まる日本列島全体） */
+      var JAPAN_BOUNDS = [[24.4, 123.8], [45.4, 145.9]];
+      var mapInteracted = false; /* ユーザーが地図を手動操作したら初期再フィットを止める */
+      var mapViewSeq = 0; /* 絞り込みで表示範囲を変えたら初期再フィットを止める */
+      ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (type) {
+        mapEl.addEventListener(type, function () { mapInteracted = true; }, { passive: true });
+      });
+
+      function fitJapan(map) {
+        map.fitBounds(JAPAN_BOUNDS, { padding: [16, 16], animate: false });
+      }
+      /* 絞り込み結果に地図の表示範囲を合わせる。
+         現在地表示中は現在地中心の表示を維持し、範囲を変えない。 */
+      function fitMapToVisible(visibleIdx) {
+        if (!leafletMap || userLoc || visibleIdx.length === 0) return;
+        if (visibleIdx.length === CAFES.length) { fitJapan(leafletMap); return; }
+        mapViewSeq++;
+        if (visibleIdx.length === 1) {
+          var c = CAFES[visibleIdx[0]];
+          leafletMap.setView([c.lat, c.lng], 13, { animate: false });
+          return;
+        }
+        var bounds = L.latLngBounds(visibleIdx.map(function (i) {
+          return [CAFES[i].lat, CAFES[i].lng];
+        }));
+        leafletMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 13, animate: false });
+      }
 
       function pinIcon(index, selected) {
         var size = selected ? 36 : 30;
@@ -665,10 +692,13 @@
         }
         mapHandle = null;
         selectedPin = null;
+        mapInteracted = false;
         if (mapUnavailable) return;
         if (typeof L === "undefined") { showFallback(); return; }
         try {
-          leafletMap = L.map(mapEl, { maxZoom: 18, zoomControl: false });
+          /* minZoom で世界地図まで引けないようにし、zoomSnap を細かくして
+             日本列島が画面の高さにちょうど収まるズームに合わせる */
+          leafletMap = L.map(mapEl, { minZoom: 4, maxZoom: 18, zoomSnap: 0.1, zoomControl: false });
           L.control.zoom({ position: "topright" }).addTo(leafletMap);
           L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", {
             attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>',
@@ -705,8 +735,19 @@
             }).addTo(leafletMap);
             leafletMap.setView([userLoc.lat, userLoc.lng], 12);
           } else {
-            var bounds = L.latLngBounds(places.map(function (p) { return [p.lat, p.lng]; }));
-            leafletMap.fitBounds(bounds, { padding: [48, 48], maxZoom: 16 });
+            fitJapan(leafletMap);
+            /* コンテナサイズが確定する前に fitBounds すると世界表示になることがあるため、
+               レイアウト確定後にサイズを測り直して日本列島の範囲に合わせ直す。
+               ユーザーが手動操作した後・絞り込みで範囲を変えた後は戻さない。 */
+            var thisMap = leafletMap;
+            var seqAtMount = mapViewSeq;
+            var refitInitial = function () {
+              if (leafletMap !== thisMap || userLoc || mapInteracted || mapViewSeq !== seqAtMount) return;
+              thisMap.invalidateSize(false);
+              fitJapan(thisMap);
+            };
+            requestAnimationFrame(function () { requestAnimationFrame(refitInitial); });
+            setTimeout(refitInitial, 700);
           }
         } catch (e) {
           showFallback();
@@ -906,13 +947,14 @@
         var q = searchEl.value.trim().toLowerCase();
         var shown = 0;
         var visiblePrefs = {};
-        rows.forEach(function (row) {
+        var visibleIdx = [];
+        rows.forEach(function (row, i) {
           var okPref = (activeRegion === "all" || row.getAttribute("data-region") === activeRegion) && (activePref === "all" || row.getAttribute("data-pref") === activePref);
           var okDog = !dogOnly || row.getAttribute("data-dog") === "1";
           var okQ = !q || row.getAttribute("data-search").indexOf(q) !== -1;
           var ok = okPref && okDog && okQ;
           row.classList.toggle("hide", !ok);
-          if (ok) { shown++; visiblePrefs[row.getAttribute("data-pref")] = true; }
+          if (ok) { shown++; visiblePrefs[row.getAttribute("data-pref")] = true; visibleIdx.push(i); }
         });
         /* 表示中のお店がない県の見出しは隠す。現在地の近い順表示中も見出しは出さない */
         prefHeads.forEach(function (head) {
@@ -921,9 +963,12 @@
         titleEl.textContent = activePref !== "all" ? prefLabels[activePref] + "の保護猫・保護犬カフェ" : (activeRegion === "all" ? "全国の保護猫・保護犬カフェ" : REGION_LABEL[activeRegion] + "の保護猫・保護犬カフェ");
         countEl.textContent = shown + "軒を表示中（全" + CAFES.length + "軒）" + (userLoc ? "・現在地から近い順" : "");
         emptyEl.style.display = shown === 0 ? "block" : "none";
+        /* 地図も表示中のお店が収まる範囲に合わせる（全件表示では日本列島全体） */
+        fitMapToVisible(visibleIdx);
       }
       searchEl.addEventListener("input", applyFilter);
       applyFilter();
     </script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e763565472134a10b2dade4ae9f3ff99"}'></script><!-- End Cloudflare Web Analytics --></body>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e763565472134a10b2dade4ae9f3ff99"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
 </html>
