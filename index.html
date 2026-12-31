@@ -11,8 +11,13 @@
     <meta property="og:description" content="全国38都道府県128軒の保護猫カフェを地図と一覧で紹介。営業時間・定休日・住所を掲載し、毎週更新チェックを実施。閉店・休業の可能性があるお店には注意表示を付けています。" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
-    <meta property="og:image" content="https://tetsupower01-prog.github.io/hogoneko-cafe-map/assets/hero-cats-map.webp" />
+    <meta property="og:url" content="https://tetsupower01-prog.github.io/hogoneko-cafe-map/" />
+    <meta property="og:image" content="https://tetsupower01-prog.github.io/hogoneko-cafe-map/assets/ogp.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <link rel="canonical" href="https://tetsupower01-prog.github.io/hogoneko-cafe-map/" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://tetsupower01-prog.github.io/hogoneko-cafe-map/assets/ogp.png" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -329,10 +334,12 @@
       }
       @media (max-width: 620px) {
         .wrap { padding: 0 12px; }
-        .hero { padding: 24px 0 28px; }
+        .hero { padding: 18px 0 20px; }
+        .hero-top { margin: 12px 0 14px; gap: 10px; }
+        .hero .lead { font-size: 14.5px; line-height: 1.8; }
         .hero-fig img {
           /* スマホでは高さを抑えた横長バナー。猫4匹が入るよう左寄せで切り取る */
-          height: clamp(150px, 46vw, 200px);
+          height: clamp(105px, 30vw, 140px);
           object-position: 16% 62%;
           border-radius: 22px;
         }
@@ -352,18 +359,707 @@
         .dist-badge { font-size: 11.5px; }
         .pref-head { margin-top: 24px; }
         .pref-head h2 { font-size: 19px; }
-        .controls-inner { gap: 8px; }
-        .guide section { padding: 22px 20px 18px; }
+        .controls-inner { gap: 8px; padding: 10px 0; }
+        /* スマホでは検索欄と現在地ボタンを先頭に置く */
+        .search { order: -2; flex: 1 1 100%; }
+        .locate-btn { order: -1; }
+        .guide section, .about { padding: 22px 20px 18px; }
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         .card { transition: none; }
         .card:hover { transform: none; }
       }
-          .cafe-popup strong { font-size: 15px; }
+    
+      /* ---------- 営業状況バッジ・運営者情報（2026-12-31追加） ---------- */
+      .status-badge {
+        font-size: 11.5px; font-weight: 800; line-height: 1.5;
+        padding: 2px 9px; border-radius: 999px; white-space: nowrap; color: #fff;
+      }
+      .status-closed { background: #8a7668; }
+      .status-suspended { background: #b8860b; }
+      .status-select {
+        font: inherit; font-size: 14px; font-weight: 800;
+        padding: 9px 38px 9px 18px; border-radius: 999px; min-height: 44px;
+        border: 2px solid #bcd8c2; background-color: #f2f8f3; color: var(--green);
+        max-width: 240px; appearance: none; -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232f5d49' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 16px center;
+      }
+      .status-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .about { margin: 20px 0 0; background: #fff7e9; border-radius: 28px; padding: 26px 26px 22px; }
+      .about h2 { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 20px; margin: 0 0 14px; color: var(--ink); }
+      .about h3 { font-size: 15.5px; margin: 18px 0 6px; color: var(--ink); }
+      .about p, .about li { font-size: 14.5px; line-height: 1.85; color: #6d5b52; }
+      .about p { margin: 0 0 8px; }
+      .about ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+      .about .history { list-style: none; padding-left: 0; }
+      .about .history b { color: var(--ink); margin-right: 8px; }
+      .cafe-popup strong { font-size: 15px; }
       .cafe-popup p { margin: 4px 0 0; font-size: 13px; }
       .cafe-popup-notice { color: #b3261e; font-weight: 700; }
     </style>
+    <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "name": "全国 保護猫カフェマップ",
+   "url": "https://tetsupower01-prog.github.io/hogoneko-cafe-map/",
+   "description": "里親募集をしている保護猫カフェ128軒・38都道府県を地図と一覧で紹介しています。",
+   "inLanguage": "ja"
+  },
+  {
+   "@type": "ItemList",
+   "name": "全国の保護猫カフェ一覧",
+   "numberOfItems": 128,
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ネコリパブリック 東京池袋店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "ネコリパブリック 東京お茶の水店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "保護猫カフェ 浅草ねこ園"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "保護猫カフェ たまゆら"
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "name": "BAKENEKO CAFE（化猫茶屋）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 6,
+     "name": "保護猫カフェ Catio"
+    },
+    {
+     "@type": "ListItem",
+     "position": 7,
+     "name": "保護猫カフェ 駒猫"
+    },
+    {
+     "@type": "ListItem",
+     "position": 8,
+     "name": "保護猫カフェ Meooow!"
+    },
+    {
+     "@type": "ListItem",
+     "position": 9,
+     "name": "東京キャットガーディアン 大塚シェルター"
+    },
+    {
+     "@type": "ListItem",
+     "position": 10,
+     "name": "保護猫喫茶 necoma"
+    },
+    {
+     "@type": "ListItem",
+     "position": 11,
+     "name": "保護猫カフェ Miagolare（ミャゴラーレ）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 12,
+     "name": "CAT'S INN TOKYO"
+    },
+    {
+     "@type": "ListItem",
+     "position": 13,
+     "name": "えこねこ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 14,
+     "name": "NECOT COFFEE HOUSE"
+    },
+    {
+     "@type": "ListItem",
+     "position": 15,
+     "name": "保護猫カフェ くくるの森"
+    },
+    {
+     "@type": "ListItem",
+     "position": 16,
+     "name": "猫まるカフェ 上野店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 17,
+     "name": "保護猫カフェ きゃりこ 吉祥寺店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 18,
+     "name": "保護猫喫茶 要にゃんこ亭"
+    },
+    {
+     "@type": "ListItem",
+     "position": 19,
+     "name": "保護猫喫茶 上板にゃんこ亭"
+    },
+    {
+     "@type": "ListItem",
+     "position": 20,
+     "name": "保護猫喫茶 十条にゃんこ亭"
+    },
+    {
+     "@type": "ListItem",
+     "position": 21,
+     "name": "譲渡型猫カフェ にゃんくる 蒲田店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 22,
+     "name": "ANELLA CAFE 新宿四ツ谷店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 23,
+     "name": "保護犬カフェ 立川店（HOGOKEN CAFE）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 24,
+     "name": "譲渡型猫カフェ CAIT SITH（ケット・シー）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 25,
+     "name": "猫式"
+    },
+    {
+     "@type": "ListItem",
+     "position": 26,
+     "name": "保護猫カフェ stellata"
+    },
+    {
+     "@type": "ListItem",
+     "position": 27,
+     "name": "保護猫の家 ARIGATO"
+    },
+    {
+     "@type": "ListItem",
+     "position": 28,
+     "name": "鎌倉ねこの間"
+    },
+    {
+     "@type": "ListItem",
+     "position": 29,
+     "name": "小さな保護猫カフェ 香"
+    },
+    {
+     "@type": "ListItem",
+     "position": 30,
+     "name": "にゃんくる 川崎店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 31,
+     "name": "譲渡型猫カフェ にゃんくる 桜木町店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 32,
+     "name": "保護猫カフェ ねこいろ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 33,
+     "name": "保護猫カフェ VELCAT 馬車道店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 34,
+     "name": "ANELLA CAFE 淵野辺店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 35,
+     "name": "ANELLA CAFE 相模原橋本店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 36,
+     "name": "ANELLA CAFE 川崎駅前店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 37,
+     "name": "ANELLA CAFE 横浜中華街店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 38,
+     "name": "保護猫カフェ ねこかつ 川越店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 39,
+     "name": "保護猫カフェ ねこかつ 大宮日進店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 40,
+     "name": "保護猫カフェ さくら 越谷"
+    },
+    {
+     "@type": "ListItem",
+     "position": 41,
+     "name": "保護猫カフェ funnyCat"
+    },
+    {
+     "@type": "ListItem",
+     "position": 42,
+     "name": "保護猫カフェ Batacha（バタチャ）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 43,
+     "name": "保護猫カフェ きゃりこ トナリエふじみ野店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 44,
+     "name": "保護猫カフェ Porta（ポルタ）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 45,
+     "name": "ドッグサロン＆保護猫カフェ LINK"
+    },
+    {
+     "@type": "ListItem",
+     "position": 46,
+     "name": "保護猫カフェ さくら 2号店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 47,
+     "name": "ANELLA CAFE 南浦和店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 48,
+     "name": "ANELLA CAFE ふじみ野店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 49,
+     "name": "ANELLA CAFE 越谷店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 50,
+     "name": "ANELLA CAFE 草加谷塚店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 51,
+     "name": "ANELLA CAFE 久喜店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 52,
+     "name": "ネコリパブリックちば CAFE&CATS MOF MOF"
+    },
+    {
+     "@type": "ListItem",
+     "position": 53,
+     "name": "保護猫かふぇ 和風猫本舗"
+    },
+    {
+     "@type": "ListItem",
+     "position": 54,
+     "name": "ねこのす動物保護施設 東金本館"
+    },
+    {
+     "@type": "ListItem",
+     "position": 55,
+     "name": "ねこのす動物保護施設 千葉みなと館"
+    },
+    {
+     "@type": "ListItem",
+     "position": 56,
+     "name": "ANELLA CAFE 南流山店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 57,
+     "name": "ANELLA CAFE 佐倉店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 58,
+     "name": "保護猫カフェ花音"
+    },
+    {
+     "@type": "ListItem",
+     "position": 59,
+     "name": "Cat shelter ととの森"
+    },
+    {
+     "@type": "ListItem",
+     "position": 60,
+     "name": "猫の館ME"
+    },
+    {
+     "@type": "ListItem",
+     "position": 61,
+     "name": "ととのう猫カフェ バーニャ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 62,
+     "name": "里親募集型猫カフェ 猫のへや"
+    },
+    {
+     "@type": "ListItem",
+     "position": 63,
+     "name": "保護猫カフェ ねこのいちご屋さん"
+    },
+    {
+     "@type": "ListItem",
+     "position": 64,
+     "name": "ANELLA CAFE 足利店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 65,
+     "name": "保護猫カフェ エデン"
+    },
+    {
+     "@type": "ListItem",
+     "position": 66,
+     "name": "Cafe Cait（ケット）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 67,
+     "name": "保護猫カフェ Smile to Heart"
+    },
+    {
+     "@type": "ListItem",
+     "position": 68,
+     "name": "猫かふぇ ジュエリー"
+    },
+    {
+     "@type": "ListItem",
+     "position": 69,
+     "name": "ANELLA CAFE 土浦店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 70,
+     "name": "ツキネコカフェ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 71,
+     "name": "ねこたまご＋cafe"
+    },
+    {
+     "@type": "ListItem",
+     "position": 72,
+     "name": "猫sun cafe"
+    },
+    {
+     "@type": "ListItem",
+     "position": 73,
+     "name": "保護猫カフェ mata×tabi"
+    },
+    {
+     "@type": "ListItem",
+     "position": 74,
+     "name": "ANELLA CAFE 函館店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 75,
+     "name": "保護猫カフェ フルキャット"
+    },
+    {
+     "@type": "ListItem",
+     "position": 76,
+     "name": "保護猫シェルター おうちにおいで。"
+    },
+    {
+     "@type": "ListItem",
+     "position": 77,
+     "name": "過保護猫カフェ ポアロ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 78,
+     "name": "保護猫カフェ ラブラブ（love.lab）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 79,
+     "name": "ANELLA CAFE 松本店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 80,
+     "name": "ANELLA CAFE 新潟新発田店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 81,
+     "name": "里親さがし猫カフェ おっぽ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 82,
+     "name": "月猫カフェ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 83,
+     "name": "ANELLA CAFE 甲府店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 84,
+     "name": "保護猫カフェ ネコリパブリック岐阜店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 85,
+     "name": "保護猫カフェ ひだまり号"
+    },
+    {
+     "@type": "ListItem",
+     "position": 86,
+     "name": "保護猫カフェ ヘミングウェイ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 87,
+     "name": "保護猫カフェ めおまるけ"
+    },
+    {
+     "@type": "ListItem",
+     "position": 88,
+     "name": "保護猫カフェ 猫宿町"
+    },
+    {
+     "@type": "ListItem",
+     "position": 89,
+     "name": "ANELLA CAFE 沼津原店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 90,
+     "name": "ANELLA CAFE 藤枝店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 91,
+     "name": "ANELLA CAFE 愛知海部店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 92,
+     "name": "ANELLA CAFE 神宮前店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 93,
+     "name": "保護猫カフェ ネコリパブリック大阪店「ねこ浴場＆ねこ旅籠」"
+    },
+    {
+     "@type": "ListItem",
+     "position": 94,
+     "name": "保護猫カフェ ネコリパブリック滋賀店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 95,
+     "name": "ANELLA CAFE 京都烏丸店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 96,
+     "name": "ANELLA CAFE 大阪堺店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 97,
+     "name": "SAVE CAT CAFE"
+    },
+    {
+     "@type": "ListItem",
+     "position": 98,
+     "name": "保護猫カフェ・ウリエル（CAFE URIEL）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 99,
+     "name": "HOGOKEN CAFE 天神橋店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 100,
+     "name": "ANELLA CAFE 西宮店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 101,
+     "name": "保護猫カフェ・カーロ（caro）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 102,
+     "name": "Dear Cat（ディアーキャット）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 103,
+     "name": "保護猫Cafe Meenya（ミーニャ）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 104,
+     "name": "ANELLA CAFE 和歌山橋本駅前店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 105,
+     "name": "ANELLA CAFE 草津栗東店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 106,
+     "name": "ANELLA CAFE ブランチ岡山北長瀬店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 107,
+     "name": "ほごっこCAFE"
+    },
+    {
+     "@type": "ListItem",
+     "position": 108,
+     "name": "保護猫カフェ ネコリパブリック広島店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 109,
+     "name": "ANELLA CAFE 広島緑井店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 110,
+     "name": "保護猫cafe ねこのみち"
+    },
+    {
+     "@type": "ListItem",
+     "position": 111,
+     "name": "WaldBaden（ヴァルトバーデン）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 112,
+     "name": "ANELLA CAFE 出雲斐川店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 113,
+     "name": "保護猫カフェ KATBOS"
+    },
+    {
+     "@type": "ListItem",
+     "position": 114,
+     "name": "ANELLA CAFE 高松中央店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 115,
+     "name": "ANELLA CAFE 丸亀店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 116,
+     "name": "保護猫カフェ Nyacotto（ニャコット）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 117,
+     "name": "ANELLA CAFE 箱崎店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 118,
+     "name": "ANELLA CAFE 福岡大濠店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 119,
+     "name": "猫カフェ キューリグ 天神店（THE LOFT）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 120,
+     "name": "里親募集型保護猫×古民家カフェ Cafe Gatto"
+    },
+    {
+     "@type": "ListItem",
+     "position": 121,
+     "name": "ANELLA CAFE 佐賀店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 122,
+     "name": "ANELLA CAFE 大分店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 123,
+     "name": "キャットシェルター かごにゃん 新市街店"
+    },
+    {
+     "@type": "ListItem",
+     "position": 124,
+     "name": "カフェ ニャンコプラス"
+    },
+    {
+     "@type": "ListItem",
+     "position": 125,
+     "name": "保護猫カフェ HOGOYA"
+    },
+    {
+     "@type": "ListItem",
+     "position": 126,
+     "name": "ねこカフェ Gatti（ガッティ）"
+    },
+    {
+     "@type": "ListItem",
+     "position": 127,
+     "name": "保護猫カフェ＆ホテル NyanderLand"
+    },
+    {
+     "@type": "ListItem",
+     "position": 128,
+     "name": "猫まる茶屋 国際通り店"
+    }
+   ]
+  }
+ ]
+}
+    </script>
   </head>
   <body>
     <header class="hero">
@@ -402,6 +1098,11 @@
           <span id="locate-label">現在地から探す</span>
         </button>
         <select class="pf-select" id="pref-select" aria-label="都道府県で絞り込み"></select>
+        <select class="status-select" id="status-select" aria-label="営業状況で絞り込み">
+          <option value="all">営業状況：すべて（128軒）</option>
+          <option value="open">営業中のお店だけ（123軒）</option>
+          <option value="not-open">休業・閉店のお店だけ（5軒）</option>
+        </select>
         <input class="search" id="search" type="search" placeholder="店名・地域・駅で検索（例：札幌、大阪、宇都宮、犬）" aria-label="店名や地域で検索" />
       </div>
     </div>
@@ -459,12 +1160,32 @@
           </ul>
         </section>
       </div>
+
+      <section class="about" aria-labelledby="about-h">
+        <h2 id="about-h">このマップについて</h2>
+        <h3>運営者</h3>
+        <p>このマップは、ブログ「<a href="https://catkurasu.com/" target="_blank" rel="noopener noreferrer">いつか、猫と暮らしたい。</a>」を書いているテツが個人で運営しています。今は猫と暮らしていませんが、いつか保護猫を迎えたいと思いながら、会いに行けるお店を調べたことがきっかけで作りました。</p>
+        <h3>掲載の基準</h3>
+        <ul>
+          <li>里親募集をしている保護猫カフェ（保護犬にも会えるお店を含みます）を掲載しています。</li>
+          <li>公式サイトや公式SNSで、お店の存在と営業状況を確認できたお店を載せています。</li>
+          <li>休業中・閉店したお店は、記録として残すために削除せず、カードに注意書きと「休業中」「閉店」の表示を付けています。上の「営業状況」の絞り込みで、営業中のお店だけを表示することもできます。</li>
+        </ul>
+        <h3>情報の確認方法</h3>
+        <p>店舗情報は、各店舗の公式サイト・公式SNS等で確認しています。掲載している128軒は、2026年12月31日に確認しました。その後も毎週、閉店・休業・新規オープンの情報がないか確認しています。ただし、臨時休業や営業時間の変更までは追いきれないことがあります。お出かけ前に、公式情報で最新情報をご確認ください。</p>
+        <h3>情報の提供・訂正のお願い</h3>
+        <p>「このお店が載っていない」「営業時間が変わっている」「閉店した」といった情報がありましたら、ブログ「<a href="https://catkurasu.com/" target="_blank" rel="noopener noreferrer">いつか、猫と暮らしたい。</a>」からお知らせいただけると助かります。確認のうえで反映します。</p>
+        <h3>更新履歴</h3>
+        <ul class="history">
+          <li><b>2026年12月31日</b>128軒・38都道府県に更新。全店の営業状況を確認し、営業状況の絞り込みと、この説明を追加しました。</li>
+        </ul>
+      </section>
     </main>
 
     <footer>
       <div class="wrap">
         <p>
-          掲載範囲について：全国の保護猫カフェ約172軒は、猫カフェ専門データベース「にゃんこデータベース」の集計（猫カフェ全体374軒の46%）による目安です。このマップは8地方から確認の取れたお店を掲載しており、青森・岩手・秋田・山形・福井・石川・三重・島根・山口・高知の10県は、今回の確認では営業中と確証の取れたお店が掲載できていません（全店の網羅ではありません）。
+          掲載範囲について：全国の保護猫カフェ約172軒は、猫カフェ専門データベース「にゃんこデータベース」の集計（猫カフェ全体374軒の46%）による目安です。このマップは8地方から確認の取れたお店を掲載しており、青森・岩手・秋田・山形・福井・石川・三重・山口・高知の9県は、今回の確認では営業中と確証の取れたお店が掲載できていません（全店の網羅ではありません）。
         </p>
         <p>
           情報源：各店舗の公式サイト・公式SNS、<a href="https://nyankodb.com/cafes" target="_blank" rel="noopener">にゃんこデータベース</a>、
@@ -495,6 +1216,23 @@
       var ICON_PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
       var ICON_TRAIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 20l1.5-4M15 20l-1.5-4"/><circle cx="9" cy="13" r="0.6" fill="currentColor"/><circle cx="15" cy="13" r="0.6" fill="currentColor"/></svg>';
       var ICON_CLOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+
+      /* 営業状況は注意書き（notice）の文面から判定する。
+         閉店・営業終了＝closed、休業中＝suspended、それ以外＝open。
+         注意書きがあっても営業中の店（営業時間の食い違い等）は open。 */
+      function statusOf(c) {
+        var n = c.notice || "";
+        if (/閉店しました|営業を終了|営業を終え/.test(n)) return "closed";
+        if (/休業中/.test(n)) return "suspended";
+        return "open";
+      }
+      function hoursText(c) {
+        if (!c.hours) return "";
+        var st = statusOf(c);
+        if (st === "closed") return "閉店前の営業時間：" + c.hours;
+        if (st === "suspended") return "休業前の営業時間：" + c.hours;
+        return c.hours;
+      }
 
       function esc(s) {
         return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -528,18 +1266,19 @@
         card.setAttribute("data-pref", c.pref);
         card.setAttribute("data-region", regionOf(c));
         card.setAttribute("data-dog", c.dog ? "1" : "0");
+        card.setAttribute("data-status", statusOf(c));
         card.setAttribute("data-search", (c.name + " " + c.area + " " + c.address + " " + c.prefLabel + " " + (c.station || "") + (c.dog ? " 犬 保護犬 犬もいる" : "") + (c.notice ? " " + c.notice : "") + (c.ig ? " instagram インスタグラム sns" : "") + (c.sns ? " sns " + c.sns.map(function (s) { return s.t; }).join(" ") : "")).toLowerCase());
 
         var meta = "";
         meta += '<li>' + ICON_PIN + "<span>" + esc(c.address) + "</span></li>";
         if (c.station) meta += '<li>' + ICON_TRAIN + "<span>" + esc(c.station) + "</span></li>";
-        if (c.hours) meta += '<li>' + ICON_CLOCK + "<span>" + esc(c.hours) + "</span></li>";
+        if (c.hours) meta += '<li>' + ICON_CLOCK + "<span>" + esc(hoursText(c)) + "</span></li>";
 
         var links = "";
         if (c.web) links += '<a class="primary" href="' + esc(c.web) + '" target="_blank" rel="noopener">公式サイト</a>';
         if (c.ig) links += '<a href="' + esc(c.ig) + '" target="_blank" rel="noopener">Instagram</a>';
         if (c.sns) c.sns.forEach(function (s) { links += '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a>"; });
-        if (dirUrl) links += '<a href="' + esc(dirUrl) + '" target="_blank" rel="noopener">道順</a>';
+        if (dirUrl && statusOf(c) !== "closed") links += '<a href="' + esc(dirUrl) + '" target="_blank" rel="noopener">道順</a>';
 
         card.innerHTML =
           '<div class="card-top">' +
@@ -547,6 +1286,7 @@
             '<span class="pref"><span class="dot" style="--pc:' + REGION_VAR[regionOf(c)] + '"></span>' + esc(c.prefLabel) + "</span>" +
             '<span class="area">' + esc(c.area) + "</span>" +
             (c.dog ? '<span class="dog-badge">犬もいる</span>' : "") +
+            (statusOf(c) === "closed" ? '<span class="status-badge status-closed">閉店</span>' : statusOf(c) === "suspended" ? '<span class="status-badge status-suspended">休業中</span>' : "") +
           "</div>" +
           "<h3>" + esc(c.name) + "</h3>" +
           (c.notice ? '<p class="notice"><strong>ご注意：</strong>' + esc(c.notice) + "</p>" : "") +
@@ -714,7 +1454,7 @@
             var popupHtml = '<div class="cafe-popup"><strong>' + esc(c.name) + '</strong>' +
               (c.notice ? '<p class="cafe-popup-notice">' + esc(c.notice) + '</p>' : '') +
               '<p>' + esc(c.address) + '</p>' +
-              (c.hours ? '<p>' + esc(c.hours) + '</p>' : '') +
+              (c.hours ? '<p>' + esc(hoursText(c)) + '</p>' : '') +
               (c.web ? '<p><a href="' + esc(c.web) + '" target="_blank" rel="noopener">公式サイト</a></p>' : '') +
               '</div>';
             m.bindPopup(popupHtml, { maxWidth: 260 });
@@ -950,6 +1690,12 @@
         dogToggle.setAttribute("aria-pressed", dogOnly ? "true" : "false");
         applyFilter();
       });
+      var activeStatus = "all";
+      var statusSelect = document.getElementById("status-select");
+      statusSelect.addEventListener("change", function () {
+        activeStatus = statusSelect.value;
+        applyFilter();
+      });
       var countEl = document.getElementById("list-count");
       var titleEl = document.getElementById("list-title");
       var emptyEl = document.getElementById("empty");
@@ -963,7 +1709,9 @@
           var okPref = (activeRegion === "all" || row.getAttribute("data-region") === activeRegion) && (activePref === "all" || row.getAttribute("data-pref") === activePref);
           var okDog = !dogOnly || row.getAttribute("data-dog") === "1";
           var okQ = !q || row.getAttribute("data-search").indexOf(q) !== -1;
-          var ok = okPref && okDog && okQ;
+          var st = row.getAttribute("data-status");
+          var okStatus = activeStatus === "all" || (activeStatus === "open" ? st === "open" : st !== "open");
+          var ok = okPref && okDog && okQ && okStatus;
           row.classList.toggle("hide", !ok);
           if (ok) { shown++; visiblePrefs[row.getAttribute("data-pref")] = true; visibleIdx.push(i); }
         });
