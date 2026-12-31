@@ -359,10 +359,15 @@
         .dist-badge { font-size: 11.5px; }
         .pref-head { margin-top: 24px; }
         .pref-head h2 { font-size: 19px; }
-        .controls-inner { gap: 8px; padding: 10px 0; }
+        .controls-inner { gap: 6px; padding: 8px 0; }
         /* スマホでは検索欄と現在地ボタンを先頭に置く */
-        .search { order: -2; flex: 1 1 100%; }
-        .locate-btn { order: -1; }
+        .search { order: -2; flex: 1 1 100%; min-height: 42px; font-size: 14px; }
+        .locate-btn { order: -1; min-height: 38px; padding: 7px 14px; font-size: 13.5px; }
+        /* 地方チップは横スクロール1行にして、固定表示が画面を占めないようにする */
+        .chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+        .chips::-webkit-scrollbar { display: none; }
+        .chip { flex: none; min-height: 36px; padding: 6px 12px; font-size: 13.5px; }
+        .pf-select, .status-select { min-height: 38px; padding: 7px 12px; font-size: 13.5px; }
         .guide section, .about { padding: 22px 20px 18px; }
       }
       @media (prefers-reduced-motion: reduce) {
