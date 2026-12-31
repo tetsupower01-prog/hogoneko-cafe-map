@@ -1745,7 +1745,8 @@
         }
       }
       rows.forEach(function (row, index) {
-        row.addEventListener("click", function () {
+        row.addEventListener("click", function (event) {
+          if (event.target.closest && event.target.closest("a")) return;
           if (leafletMap) leafletMap.closePopup();
           if (mapHandle) mapHandle.selectPlace(index);
           highlight(index, false);
@@ -1911,7 +1912,15 @@
           return;
         }
         mapHandle = {
-          selectPlace: function (index) { selectPin(index); },
+          selectPlace: function (index) {
+            selectPin(index);
+            var marker = pinMarkers[index];
+            if (leafletMap && marker) {
+              mapInteracted = true;
+              var targetZoom = Math.max(leafletMap.getZoom(), 13);
+              leafletMap.flyTo(marker.getLatLng(), targetZoom, { duration: 0.8 });
+            }
+          },
           destroy: function () {
             if (leafletMap) {
               try { leafletMap.remove(); } catch (e) { /* 破棄済みでも続行 */ }
