@@ -128,8 +128,8 @@
       }
       .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dot, var(--muted)); flex: none; }
       .chip .n { color: var(--muted); font-size: 12.5px; }
-      .chip[aria-pressed="true"] { background: #8fcbd9; color: #fff; border-color: #8fcbd9; }
-      .chip[aria-pressed="true"] .n { color: #fff; opacity: 0.85; }
+      .chip[aria-pressed="true"] { background: #2e7d8f; color: #fff; border-color: #2e7d8f; }
+      .chip[aria-pressed="true"] .n { color: #fff; opacity: 0.9; }
       .chip:focus-visible, .search:focus-visible, a:focus-visible, .locate-btn:focus-visible, .loc-clear:focus-visible, .pf-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .search {
         flex: 1 1 220px; min-width: 170px;
@@ -1248,6 +1248,13 @@
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
       }
+      /* 外部リンクは http/https だけ許可する */
+      function safeUrl(u) {
+        try {
+          var parsed = new URL(String(u));
+          return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : "";
+        } catch (e) { return ""; }
+      }
 
       var grid = document.getElementById("grid");
       var rows = [];
@@ -1284,9 +1291,9 @@
         if (c.hours) meta += '<li>' + ICON_CLOCK + "<span>" + esc(hoursText(c)) + "</span></li>";
 
         var links = "";
-        if (c.web) links += '<a class="primary" href="' + esc(c.web) + '" target="_blank" rel="noopener">公式サイト</a>';
-        if (c.ig) links += '<a href="' + esc(c.ig) + '" target="_blank" rel="noopener">Instagram</a>';
-        if (c.sns) c.sns.forEach(function (s) { links += '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a>"; });
+        if (safeUrl(c.web)) links += '<a class="primary" href="' + esc(safeUrl(c.web)) + '" target="_blank" rel="noopener">公式サイト</a>';
+        if (safeUrl(c.ig)) links += '<a href="' + esc(safeUrl(c.ig)) + '" target="_blank" rel="noopener">Instagram</a>';
+        if (c.sns) c.sns.forEach(function (s) { if (!safeUrl(s.u)) return; links += '<a href="' + esc(safeUrl(s.u)) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a>"; });
         if (dirUrl && statusOf(c) !== "closed") links += '<a href="' + esc(dirUrl) + '" target="_blank" rel="noopener">道順</a>';
 
         card.innerHTML =
@@ -1381,6 +1388,7 @@
       }
       rows.forEach(function (row, index) {
         row.addEventListener("click", function () {
+          if (leafletMap) leafletMap.closePopup();
           if (mapHandle) mapHandle.selectPlace(index);
           highlight(index, false);
         });
@@ -1436,7 +1444,7 @@
         [prev, index].forEach(function (i) {
           if (i === null || i === undefined || !pinMarkers[i]) return;
           pinMarkers[i].setIcon(pinIcon(i, i === selectedPin));
-          if (i === selectedPin) pinMarkers[i].bringToFront();
+          pinMarkers[i].setZIndexOffset(i === selectedPin ? 1000 : 0);
         });
         /* 念のため、地図上の緑色ピンは選んだ1つだけにそろえる */
         mapEl.querySelectorAll(".pin--on").forEach(function (el) {
@@ -1474,9 +1482,9 @@
             if (c.station) pmeta += '<li>' + ICON_TRAIN + '<span>' + esc(c.station) + '</span></li>';
             if (c.hours) pmeta += '<li>' + ICON_CLOCK + '<span>' + esc(hoursText(c)) + '</span></li>';
             var plinks = '';
-            if (c.web) plinks += '<a class="primary" href="' + esc(c.web) + '" target="_blank" rel="noopener">公式サイト</a>';
-            if (c.ig) plinks += '<a href="' + esc(c.ig) + '" target="_blank" rel="noopener">Instagram</a>';
-            if (c.sns) c.sns.forEach(function (x) { plinks += '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a>'; });
+            if (safeUrl(c.web)) plinks += '<a class="primary" href="' + esc(safeUrl(c.web)) + '" target="_blank" rel="noopener">公式サイト</a>';
+            if (safeUrl(c.ig)) plinks += '<a href="' + esc(safeUrl(c.ig)) + '" target="_blank" rel="noopener">Instagram</a>';
+            if (c.sns) c.sns.forEach(function (x) { if (!safeUrl(x.u)) return; plinks += '<a href="' + esc(safeUrl(x.u)) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a>'; });
             var pdir = MapHelpers.mapsDirectionsUrl(places[i], userLoc ? { origin: { lat: userLoc.lat, lng: userLoc.lng } } : {});
             if (pdir && statusOf(c) !== "closed") plinks += '<a href="' + esc(pdir) + '" target="_blank" rel="noopener">道順</a>';
             var popupHtml = '<div class="cafe-popup">' +
@@ -1494,6 +1502,9 @@
             m.on("click", function () {
               selectPin(i);
               highlight(i, false);
+            });
+            m.on("popupclose", function () {
+              if (selectedPin === i) { selectPin(null); highlight(null, false); }
             });
             m.addTo(leafletMap);
             return m;
@@ -1534,6 +1545,10 @@
             setTimeout(refitInitial, 700);
           }
         } catch (e) {
+          try { if (leafletMap) leafletMap.remove(); } catch (e2) { /* 破棄済みでも続行 */ }
+          leafletMap = null;
+          pinMarkers = [];
+          mapHandle = null;
           showFallback();
           return;
         }
@@ -1599,7 +1614,9 @@
       function restoreOrder() {
         defaultOrder.forEach(function (el) { grid.appendChild(el); });
       }
-      function onLocateSuccess(pos) {
+      var locateSeq = 0;
+      function onLocateSuccess(pos, seq) {
+        if (seq !== locateSeq) return;
         var lat = pos.coords.latitude;
         var lng = pos.coords.longitude;
         userLoc = { lat: lat, lng: lng, accuracy: pos.coords.accuracy || null };
@@ -1633,7 +1650,8 @@
         );
         applyFilter();
       }
-      function onLocateError(err) {
+      function onLocateError(err, seq) {
+        if (seq !== locateSeq) return;
         setLocateBtn(userLoc ? "現在地を再取得" : "現在地から探す", !!userLoc, false);
         var msg;
         if (err && err.code === 1) {
@@ -1646,6 +1664,7 @@
         showLocBar(msg, "閉じる");
       }
       function clearLocation() {
+        locateSeq++;
         userLoc = null;
         distances = null;
         distRows.forEach(function (el) { el.classList.add("hide"); });
@@ -1664,7 +1683,10 @@
           return;
         }
         setLocateBtn("現在地を取得中…", !!userLoc, true);
-        navigator.geolocation.getCurrentPosition(onLocateSuccess, onLocateError, {
+        var seq = ++locateSeq;
+        navigator.geolocation.getCurrentPosition(
+          function (pos) { onLocateSuccess(pos, seq); },
+          function (err) { onLocateError(err, seq); }, {
           enableHighAccuracy: true,
           timeout: 10000,
           maximumAge: 60000
@@ -1691,7 +1713,14 @@
         b.innerHTML = (p !== "all" ? '<span class="dot" style="--dot:' + REGION_VAR[p] + '"></span>' : "") +
           esc(REGION_LABEL[p]) + ' <span class="n">' + n + "</span>";
         b.addEventListener("click", function () {
+          locateSeq++;
           activeRegion = p;
+          /* 地方と矛盾する都道府県選択は外す */
+          if (activePref !== "all" && p !== "all") {
+            var prefRegion = null;
+            CAFES.forEach(function (c) { if (c.pref === activePref) prefRegion = regionOf(c); });
+            if (prefRegion !== p) { activePref = "all"; prefSelect.value = "all"; }
+          }
           chipsEl.querySelectorAll(".chip").forEach(function (x) {
             x.setAttribute("aria-pressed", x.getAttribute("data-region") === p ? "true" : "false");
           });
@@ -1720,7 +1749,15 @@
       });
       var activePref = "all";
       prefSelect.addEventListener("change", function () {
+        locateSeq++;
         activePref = prefSelect.value;
+        /* 都道府県を選んだら地方は全国に戻して矛盾を避ける */
+        if (activePref !== "all" && activeRegion !== "all") {
+          activeRegion = "all";
+          chipsEl.querySelectorAll(".chip").forEach(function (x) {
+            x.setAttribute("aria-pressed", x.getAttribute("data-region") === "all" ? "true" : "false");
+          });
+        }
         applyFilter(true);
       });
 
@@ -1764,10 +1801,25 @@
         titleEl.textContent = activePref !== "all" ? prefLabels[activePref] + "の保護猫・保護犬カフェ" : (activeRegion === "all" ? "全国の保護猫・保護犬カフェ" : REGION_LABEL[activeRegion] + "の保護猫・保護犬カフェ");
         countEl.textContent = shown + "軒を表示中（全" + CAFES.length + "軒）" + (userLoc ? "・現在地から近い順" : "");
         emptyEl.style.display = shown === 0 ? "block" : "none";
+        /* ピンも表示中のお店だけにそろえる */
+        if (leafletMap && pinMarkers.length) {
+          var visSet = {};
+          visibleIdx.forEach(function (i) { visSet[i] = true; });
+          pinMarkers.forEach(function (m, i) {
+            var onMap = leafletMap.hasLayer(m);
+            if (visSet[i] && !onMap) m.addTo(leafletMap);
+            if (!visSet[i] && onMap) leafletMap.removeLayer(m);
+          });
+          if (selectedPin !== null && !visSet[selectedPin]) {
+            leafletMap.closePopup();
+            selectPin(null);
+            highlight(null, false);
+          }
+        }
         /* 地図も表示中のお店が収まる範囲に合わせる（全件表示では日本列島全体） */
         fitMapToVisible(visibleIdx, forceMapFit);
       }
-      searchEl.addEventListener("input", applyFilter);
+      searchEl.addEventListener("input", function () { applyFilter(false); });
       applyFilter();
     </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e763565472134a10b2dade4ae9f3ff99"}'></script><!-- End Cloudflare Web Analytics -->
