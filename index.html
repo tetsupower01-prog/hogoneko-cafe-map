@@ -1429,10 +1429,19 @@
         });
       }
       function selectPin(index) {
+        var prev = selectedPin;
         selectedPin = index;
-        pinMarkers.forEach(function (m, i) {
-          m.setIcon(pinIcon(i, i === selectedPin));
-          if (i === selectedPin) m.bringToFront();
+        /* 前に選んだピンと新しく選んだピンだけ描き替える。
+           全ピンを描き替えると、画面外のピンで古い表示が残ることがあるため。 */
+        [prev, index].forEach(function (i) {
+          if (i === null || i === undefined || !pinMarkers[i]) return;
+          pinMarkers[i].setIcon(pinIcon(i, i === selectedPin));
+          if (i === selectedPin) pinMarkers[i].bringToFront();
+        });
+        /* 念のため、地図上の緑色ピンは選んだ1つだけにそろえる */
+        mapEl.querySelectorAll(".pin--on").forEach(function (el) {
+          var n = parseInt(el.textContent, 10);
+          if (selectedPin === null || n !== selectedPin + 1) el.classList.remove("pin--on");
         });
       }
 
