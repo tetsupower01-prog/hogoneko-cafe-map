@@ -1586,6 +1586,15 @@
           nearestBadges[i].classList.toggle("hide", i !== nearest);
         });
         updateDirectionLinks();
+        /* 現在地で探すときは地方・都道府県の絞り込みを外し、近い順がそのまま見えるようにする */
+        activeRegion = "all";
+        activePref = "all";
+        if (typeof prefSelect !== "undefined" && prefSelect) prefSelect.value = "all";
+        if (typeof chipsEl !== "undefined" && chipsEl) {
+          chipsEl.querySelectorAll(".chip").forEach(function (x) {
+            x.setAttribute("aria-pressed", x.getAttribute("data-region") === "all" ? "true" : "false");
+          });
+        }
         sortByDistance();
         highlight(null, false);
         mountMap();
