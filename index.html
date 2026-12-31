@@ -401,7 +401,9 @@
       .about .history b { color: var(--ink); margin-right: 8px; }
       #map { position: relative; z-index: 0; isolation: isolate; }
       .site-title { color: inherit; text-decoration: none; }
-      .cafe-popup strong { font-size: 15px; }
+      .cafe-popup h3 { font-size: 16px; margin: 4px 0; }
+      .cafe-popup .desc { font-size: 12.5px; }
+      .cafe-popup .meta { font-size: 12px; }
       .cafe-popup p { margin: 4px 0 0; font-size: 13px; }
       .cafe-popup-notice { color: #b3261e; font-weight: 700; }
     </style>
@@ -1457,13 +1459,28 @@
           pinMarkers = places.map(function (p, i) {
             var m = L.marker([p.lat, p.lng], { icon: pinIcon(i, false), title: p.label, keyboard: false, bubblingMouseEvents: false });
             var c = CAFES[i];
-            var popupHtml = '<div class="cafe-popup"><strong>' + esc(c.name) + '</strong>' +
-              (c.notice ? '<p class="cafe-popup-notice">' + esc(c.notice) + '</p>' : '') +
-              '<p>' + esc(c.address) + '</p>' +
-              (c.hours ? '<p>' + esc(hoursText(c)) + '</p>' : '') +
-              (c.web ? '<p><a href="' + esc(c.web) + '" target="_blank" rel="noopener">公式サイト</a></p>' : '') +
-              '</div>';
-            m.bindPopup(popupHtml, { maxWidth: 260 });
+            /* ポップアップはカードと同じ内容にする */
+            var pmeta = '<li>' + ICON_PIN + '<span>' + esc(c.address) + '</span></li>';
+            if (c.station) pmeta += '<li>' + ICON_TRAIN + '<span>' + esc(c.station) + '</span></li>';
+            if (c.hours) pmeta += '<li>' + ICON_CLOCK + '<span>' + esc(hoursText(c)) + '</span></li>';
+            var plinks = '';
+            if (c.web) plinks += '<a class="primary" href="' + esc(c.web) + '" target="_blank" rel="noopener">公式サイト</a>';
+            if (c.ig) plinks += '<a href="' + esc(c.ig) + '" target="_blank" rel="noopener">Instagram</a>';
+            if (c.sns) c.sns.forEach(function (x) { plinks += '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a>'; });
+            var pdir = MapHelpers.mapsDirectionsUrl(places[i], userLoc ? { origin: { lat: userLoc.lat, lng: userLoc.lng } } : {});
+            if (pdir && statusOf(c) !== "closed") plinks += '<a href="' + esc(pdir) + '" target="_blank" rel="noopener">道順</a>';
+            var popupHtml = '<div class="cafe-popup">' +
+              '<div class="card-top"><span class="num">' + (i + 1) + '</span>' +
+              '<span class="pref"><span class="dot" style="--pc:' + REGION_VAR[regionOf(c)] + '"></span>' + esc(c.prefLabel) + '</span>' +
+              '<span class="area">' + esc(c.area) + '</span>' +
+              (c.dog ? '<span class="dog-badge">犬もいる</span>' : '') +
+              (statusOf(c) === "closed" ? '<span class="status-badge status-closed">閉店</span>' : statusOf(c) === "suspended" ? '<span class="status-badge status-suspended">休業中</span>' : '') +
+              '</div><h3>' + esc(c.name) + '</h3>' +
+              (c.notice ? '<p class="notice"><strong>ご注意：</strong>' + esc(c.notice) + '</p>' : '') +
+              '<p class="desc">' + esc(c.desc) + '</p>' +
+              '<ul class="meta">' + pmeta + '</ul>' +
+              '<div class="links">' + plinks + '</div></div>';
+            m.bindPopup(popupHtml, { maxWidth: 320, maxHeight: 420 });
             m.on("click", function () {
               selectPin(i);
               highlight(i, false);
