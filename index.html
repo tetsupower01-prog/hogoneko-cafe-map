@@ -1404,8 +1404,8 @@
       }
       /* 絞り込み結果に地図の表示範囲を合わせる。
          現在地表示中は現在地中心の表示を維持し、範囲を変えない。 */
-      function fitMapToVisible(visibleIdx) {
-        if (!leafletMap || userLoc || visibleIdx.length === 0) return;
+      function fitMapToVisible(visibleIdx, force) {
+        if (!leafletMap || (userLoc && !force) || visibleIdx.length === 0) return;
         if (visibleIdx.length === CAFES.length) { fitJapan(leafletMap); return; }
         mapViewSeq++;
         if (visibleIdx.length === 1) {
@@ -1686,7 +1686,7 @@
           chipsEl.querySelectorAll(".chip").forEach(function (x) {
             x.setAttribute("aria-pressed", x.getAttribute("data-region") === p ? "true" : "false");
           });
-          applyFilter();
+          applyFilter(true);
         });
         chipsEl.appendChild(b);
       });
@@ -1712,7 +1712,7 @@
       var activePref = "all";
       prefSelect.addEventListener("change", function () {
         activePref = prefSelect.value;
-        applyFilter();
+        applyFilter(true);
       });
 
       var searchEl = document.getElementById("search");
@@ -1733,7 +1733,7 @@
       var titleEl = document.getElementById("list-title");
       var emptyEl = document.getElementById("empty");
 
-      function applyFilter() {
+      function applyFilter(forceMapFit) {
         var q = searchEl.value.trim().toLowerCase();
         var shown = 0;
         var visiblePrefs = {};
@@ -1756,7 +1756,7 @@
         countEl.textContent = shown + "軒を表示中（全" + CAFES.length + "軒）" + (userLoc ? "・現在地から近い順" : "");
         emptyEl.style.display = shown === 0 ? "block" : "none";
         /* 地図も表示中のお店が収まる範囲に合わせる（全件表示では日本列島全体） */
-        fitMapToVisible(visibleIdx);
+        fitMapToVisible(visibleIdx, forceMapFit);
       }
       searchEl.addEventListener("input", applyFilter);
       applyFilter();
